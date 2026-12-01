@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BUSSHIELD | Stop the Bus Hijack</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+:root {
+    --bg: #07111f;
+    --panel: #101f32;
+    --panel2: #142940;
+    --cyan: #00e5ff;
+    --green: #00ff9d;
+    --red: #ff496c;
+    --yellow: #ffc857;
+    --text: #eaf5ff;
+    --muted: #8ba3bd;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 15% 15%, #12334a 0, transparent 35%),
+        radial-gradient(circle at 85% 80%, #102c40 0, transparent 35%),
+        var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(0,229,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,.035) 1px, transparent 1px);
+    background-size: 40px 40px;
+}
+
+button, input {
+    font-family: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.screen {
+    display: none;
+    min-height: 100vh;
+    padding: 35px 20px;
+    position: relative;
+    z-index: 1;
+}
+
+.screen.active {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.container {
+    width: 100%;
+    max-width: 1050px;
+}
+
+.logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 17px;
+    letter-spacing: 4px;
+    color: var(--cyan);
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.logo span {
+    color: white;
+}
+
+.tag {
+    color: var(--green);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(34px, 7vw, 68px);
+    text-align: center;
+    line-height: 1.15;
+    margin-bottom: 15px;
+}
+
+h1 span {
+    color: var(--cyan);
+    text-shadow: 0 0 25px rgba(0,229,255,.35);
+}
+
+.subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 19px;
+    margin-bottom: 35px;
+}
+
+.panel {
+    background: rgba(16,31,50,.94);
+    border: 1px solid rgba(0,229,255,.2);
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 0 35px rgba(0,0,0,.2);
+}
+
+.briefing {
+    max-width: 720px;
+    margin: auto;
+}
+
+.briefing h2 {
+    color: var(--cyan);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 17px;
+    margin-bottom: 18px;
+}
+
+.briefing p {
+    color: #c3d4e5;
+    font-size: 18px;
+    line-height: 1.7;
+    margin-bottom: 13px;
+}
+
+.warning {
+    border-left: 3px solid var(--red);
+    background: rgba(255,73,108,.08);
+    padding: 14px 17px;
+    margin: 20px 0;
+    color: #ffc3ce;
+    font-size: 17px;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 25px 0;
+}
+
+.info-box {
+    background: var(--panel2);
+    border: 1px solid rgba(0,229,255,.13);
+    padding: 17px 10px;
+    border-radius: 9px;
+    text-align: center;
+}
+
+.info-box strong {
+    display: block;
+    color: var(--cyan);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 19px;
+    margin-bottom: 5px;
+}
+
+.info-box small {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.primary-btn {
+    background: var(--cyan);
+    color: #06121e;
+    border: none;
+    padding: 14px 30px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    border-radius: 6px;
+    transition: .2s;
+}
+
+.primary-btn:hover {
+    background: white;
+    box-shadow: 0 0 25px rgba(0,229,255,.4);
+    transform: translateY(-2px);
+}
+
+.secondary-btn {
+    background: transparent;
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    padding: 12px 22px;
+    border-radius: 6px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.center {
+    text-align: center;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+}
+
+.topbar .logo {
+    margin: 0;
+}
+
+.dashboard-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(22px, 4vw, 34px);
+    margin-bottom: 8px;
+}
+
+.dashboard-desc {
+    color: var(--muted);
+    font-size: 18px;
+    margin-bottom: 25px;
+}
+
+.progress-track {
+    height: 7px;
+    background: #1d3045;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--cyan), var(--green));
+    transition: .4s;
+}
+
+.round-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 17px;
+}
+
+.round-card {
+    background: var(--panel);
+    border: 1px solid #233b53;
+    border-radius: 12px;
+    padding: 23px;
+    transition: .2s;
+}
+
+.round-card.unlocked {
+    border-color: rgba(0,229,255,.6);
+    cursor: pointer;
+}
+
+.round-card.unlocked:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 20px rgba(0,229,255,.12);
+}
+
+.round-card.completed {
+    border-color: var(--green);
+    background: rgba(0,255,157,.06);
+}
+
+.round-card.locked {
+    opacity: .48;
+}
+
+.round-number {
+    font-family: 'Orbitron', sans-serif;
+    color: var(--cyan);
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.round-card h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.round-card p {
+    color: var(--muted);
+    font-size: 16px;
+}
+
+.status {
+    display: inline-block;
+    margin-top: 15px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--yellow);
+}
+
+.completed .status {
+    color: var(--green);
+}
+
+.dashboard-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 25px;
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.challenge-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+}
+
+.challenge-header .logo {
+    margin: 0;
+}
+
+.round-label {
+    color: var(--cyan);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.challenge-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(23px, 5vw, 35px);
+    margin-bottom: 10px;
+}
+
+.challenge-description {
+    color: var(--muted);
+    font-size: 18px;
+    margin-bottom: 25px;
+}
+
+.task-card {
+    background: #0b1929;
+    border: 1px solid rgba(0,229,255,.2);
+    border-radius: 10px;
+    padding: 23px;
+    margin-bottom: 20px;
+}
+
+.task-number {
+    color: var(--green);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin-bottom: 13px;
+}
+
+.task-card h3 {
+    font-size: 21px;
+    margin-bottom: 13px;
+}
+
+.task-card p {
+    color: #bdcfe0;
+    font-size: 17px;
+    line-height: 1.6;
+    margin-bottom: 12px;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    font-size: 15px;
+}
+
+.data-table th,
+.data-table td {
+    padding: 11px;
+    text-align: left;
+    border: 1px solid #29435c;
+}
+
+.data-table th {
+    background: #17324a;
+    color: var(--cyan);
+}
+
+.data-table td {
+    color: #d4e2ef;
+}
+
+.code-block {
+    background: #030b13;
+    border: 1px solid #20384d;
+    border-radius: 7px;
+    padding: 16px;
+    margin: 15px 0;
+    color: var(--green);
+    font-family: monospace;
+    font-size: 15px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-x: auto;
+}
+
+.answer-area {
+    margin-top: 25px;
+}
+
+.answer-area label {
+    display: block;
+    color: var(--cyan);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.answer-area input {
+    width: 100%;
+    background: #071421;
+    border: 1px solid #35516b;
+    color: white;
+    padding: 15px;
+    font-size: 18px;
+    border-radius: 6px;
+    outline: none;
+    margin-bottom: 15px;
+}
+
+.answer-area input:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px rgba(0,229,255,.1);
+}
+
+.feedback {
+    min-height: 25px;
+    margin-top: 14px;
+    font-size: 17px;
+}
+
+.feedback.error {
+    color: var(--red);
+}
+
+.feedback.success {
+    color: var(--green);
+}
+
+.challenge-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.result-icon {
+    font-size: 65px;
+    margin-bottom: 20px;
+}
+
+.result-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(28px, 6vw, 48px);
+    margin-bottom: 15px;
+}
+
+.result-text {
+    color: var(--muted);
+    font-size: 19px;
+    line-height: 1.6;
+    max-width: 650px;
+    margin: 0 auto 30px;
+}
+
+.home-button {
+    display: inline-block;
+    text-decoration: none;
+    background: var(--cyan);
+    color: #06121e;
+    padding: 14px 30px;
+    border-radius: 6px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    transition: .2s;
+}
+
+.home-button:hover {
+    background: white;
+    box-shadow: 0 0 25px rgba(0,229,255,.4);
+}
+
+@media(max-width:650px) {
+    .round-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .panel {
+        padding: 20px;
+    }
+
+    .screen {
+        padding: 22px 14px;
+    }
+
+    .dashboard-bottom {
+        align-items: flex-start;
+        gap: 10px;
+        flex-direction: column;
+    }
+
+    .data-table {
+        font-size: 12px;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 7px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HOME SCREEN -->
+
+<section id="homeScreen" class="screen active">
+<div class="container">
+
+    <div class="logo">CYBER<span>DEFENCE</span> PROTOCOL</div>
+    <div class="tag">EMERGENCY TRANSPORT RESPONSE SYSTEM</div>
+
+    <h1>BUS<span>SHIELD</span></h1>
+
+    <p class="subtitle">One Bus. Five Systems. One Mission.</p>
+
+    <div class="panel briefing">
+
+        <h2>⚠ EMERGENCY ALERT: GREEN BUS HIJACKED</h2>
+
+        <p>
+            Welcome, Agent. A green city bus has been hijacked through a coordinated
+             cyberattack. The onboard control network is compromised, the GPS
+             route has been altered, passenger information is exposed and the
+             driver-control interface is no longer trusted.
+        </p>
+
+        <p>
+            The attacker is attempting to reroute the bus, disable safety alerts
+             and lock the control system. You must investigate the breach,
+             regain authorised access and safely restore the bus systems.
+        </p>
+
+        <div class="warning">
+            WARNING: Do not issue movement commands until route integrity,
+             driver authentication and onboard safety systems are verified.
+        </div>
+
+        <div class="info-grid">
+
+            <div class="info-box">
+                <strong>05</strong>
+                <small>Security Rounds</small>
+            </div>
+
+            <div class="info-box">
+                <strong>ADVANCED</strong>
+                <small>Difficulty Level</small>
+            </div>
+
+            <div class="info-box">
+                <strong>01</strong>
+                <small>Final Mission</small>
+            </div>
+
+        </div>
+
+        <p>
+            Analyse onboard logs, trace the hijacker, repair access controls,
+             verify passenger data and recover the bus control network.
+        </p>
+
+        <div class="center">
+            <button class="primary-btn" onclick="startGame()">
+                START MISSION →
+            </button>
+        </div>
+
+    </div>
+</div>
+</section>
+
+
+<!-- DASHBOARD -->
+
+<section id="dashboardScreen" class="screen">
+<div class="container">
+
+    <div class="topbar">
+        <div class="logo">BUS<span>SHIELD</span></div>
+    </div>
+
+    <div class="tag" style="text-align:left">
+        MISSION CONTROL / LIVE STATUS
+    </div>
+
+    <h2 class="dashboard-title">Restore Bus Control Systems</h2>
+
+    <p class="dashboard-desc">
+        Complete each security operation to regain control of the hijacked green bus.
+    </p>
+
+    <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="round-grid" id="roundGrid"></div>
+
+    <div class="dashboard-bottom">
+        <span id="progressText">0 / 5 BUS SYSTEMS RESTORED</span>
+        <span>BUS CONTROL: LOCKED</span>
+    </div>
+
+</div>
+</section>
+
+
+<!-- CHALLENGE SCREEN -->
+
+<section id="challengeScreen" class="screen">
+<div class="container">
+
+    <div class="challenge-header">
+        <div class="logo">BUS<span>SHIELD</span></div>
+    </div>
+
+    <div class="panel">
+
+        <div class="round-label" id="roundLabel">ROUND 01</div>
+
+        <h2 class="challenge-title" id="challengeTitle"></h2>
+
+        <p class="challenge-description" id="challengeDescription"></p>
+
+        <div id="taskContainer"></div>
+
+        <div class="answer-area">
+
+            <label id="answerLabel">ENTER YOUR RESPONSE</label>
+
+            <input
+                type="text"
+                id="answerInput"
+                placeholder="Enter your answer..."
+                autocomplete="off"
+            >
+
+            <button
+                class="primary-btn"
+                id="submitButton"
+                onclick="submitAnswer()"
+            >
+                SUBMIT RESPONSE →
+            </button>
+
+            <div class="feedback" id="feedback"></div>
+
+        </div>
+
+        <div class="challenge-actions">
+
+            <button class="secondary-btn" onclick="backToDashboard()">
+                ← DASHBOARD
+            </button>
+
+            <span
+                style="color:var(--muted);font-size:14px"
+                id="taskProgress"
+            ></span>
+
+        </div>
+
+    </div>
+</div>
+</section>
+
+
+<!-- SUCCESS SCREEN -->
+
+<section id="successScreen" class="screen">
+<div class="container center">
+
+    <div class="logo">BUS<span>SHIELD</span></div>
+
+    <div class="result-icon">🛡️</div>
+
+    <div class="tag">BUS CONTROL RESTORED</div>
+
+    <h1 class="result-title">BUS <span>SECURED!</span></h1>
+
+    <p class="result-text">
+        All five security systems have been successfully restored.
+
+        The hijacker has been disconnected, the authorised route is
+         verified, driver controls are secured and passenger data is protected.
+
+        <br><br>
+
+        The transport control centre has confirmed that the bus is safe
+        to resume its digital operations.
+
+        Excellent work, Agent.
+    </p>
+<a
+    class="primary-btn"
+    href="city5.html"
+    style="display:inline-block; text-decoration:none;"
+>
+    ← GO BACK TO CITY
+</a>
+
+</div>
+</section>
+
+
+<script>
+
+const rounds = [{"title":"GPS & Route Investigation","description":"Trace the hijacked navigation system, identify false location data and restore the authorised bus route.","tasks":[["Trace the GPS Spoofing Source","<p>The bus telemetry console recorded these GPS correction requests during the hijack.</p>\n<table class=\"data-table\"><tr><th>Request ID</th><th>Source IP</th><th>Time</th><th>Result</th></tr>\n<tr><td>GPS-441</td><td>10.20.0.14</td><td>08:12:04</td><td>Accepted</td></tr>\n<tr><td>GPS-442</td><td>10.20.0.18</td><td>08:12:19</td><td>Accepted</td></tr>\n<tr><td>GPS-443</td><td>203.0.113.77</td><td>08:12:22</td><td>Override granted</td></tr>\n<tr><td>GPS-444</td><td>10.20.0.21</td><td>08:12:31</td><td>Accepted</td></tr></table>\n<p>The onboard controller accepts route updates only from the private vehicle network (10.20.0.0/24). Identify the external source IP that issued the unauthorised override.</p>","203.0.113.77","Enter suspicious IP"],["Restore the Authorised Route","<p>The transport control centre recovered the signed route manifest. The hijacker changed the active route to ROUTE-99.</p>\n<table class=\"data-table\"><tr><th>Route ID</th><th>Digital Signature</th><th>Dispatcher Approval</th><th>Status</th></tr>\n<tr><td>ROUTE-17</td><td>Valid</td><td>Yes</td><td>Approved</td></tr>\n<tr><td>ROUTE-42</td><td>Invalid</td><td>No</td><td>Rejected</td></tr>\n<tr><td>ROUTE-99</td><td>Missing</td><td>No</td><td>Injected</td></tr>\n<tr><td>ROUTE-21</td><td>Expired</td><td>Yes</td><td>Expired</td></tr></table>\n<p>The bus was assigned to ROUTE-17 before the attack. Enter the route ID that must be restored.</p>","ROUTE-17","Enter authorised route ID"],["Calculate the GPS Network ID","<p>The onboard GPS gateway uses this interface configuration:</p>\n<div class=\"code-block\">IP Address: 192.168.40.173<br>Subnet Mask: 255.255.255.224</div>\n<p>The subnet block size is 32 addresses. Calculate the Network ID for this interface and enter the complete address.</p>","192.168.40.160","Enter network ID"]]},{"title":"Onboard Network Security","description":"Investigate suspicious traffic, identify the attack method and restore secure communication between bus devices.","tasks":[["Identify the Hijacker's Attack","<p>The onboard firewall captured the following traffic while the driver console was being accessed.</p>\n<table class=\"data-table\"><tr><th>Source</th><th>Port</th><th>Attempts</th><th>Observation</th></tr>\n<tr><td>10.20.0.14</td><td>443</td><td>3</td><td>Successful API calls</td></tr>\n<tr><td>10.20.0.18</td><td>53</td><td>8</td><td>Normal DNS queries</td></tr>\n<tr><td>198.51.100.29</td><td>22</td><td>640</td><td>Repeated password failures</td></tr>\n<tr><td>10.20.0.21</td><td>123</td><td>2</td><td>Time synchronisation</td></tr></table>\n<p>Hundreds of login attempts were made against the remote administration service in under one minute. Name the attack being attempted.</p>","BRUTE FORCE ATTACK","Enter attack type"],["Find the Compromised Device","<p>Only registered devices may communicate with the vehicle control gateway.</p>\n<table class=\"data-table\"><tr><th>Device</th><th>Assigned IP</th><th>MAC Registry</th><th>Traffic Status</th></tr>\n<tr><td>GPS Module</td><td>10.20.0.14</td><td>Registered</td><td>Normal</td></tr>\n<tr><td>Driver Console</td><td>10.20.0.18</td><td>Registered</td><td>Normal</td></tr>\n<tr><td>Unknown Laptop</td><td>10.20.0.99</td><td>Unregistered</td><td>Admin scans</td></tr>\n<tr><td>Passenger Wi-Fi</td><td>10.20.0.21</td><td>Registered</td><td>Normal</td></tr></table>\n<p>Which IP address belongs to the unregistered device performing administrative scans?</p>","10.20.0.99","Enter suspicious IP address"],["Secure Remote Administration","<p>The bus maintenance team must allow secure remote administration while blocking unnecessary services.</p>\n<div class=\"code-block\">Service: SSH<br>Transport: TCP<br>Default Port: ?</div>\n<p>Enter the standard TCP port used by SSH. Do not enter the port for Telnet or HTTPS.</p>","22","Enter port number"]]},{"title":"Driver Access & Control Logic","description":"Re-establish authorised driver access and repair the logic that protects critical vehicle commands.","tasks":[["Repair the Driver Authentication Logic","<p>The bus must accept a critical control command only when the driver is authenticated AND the vehicle is in maintenance mode.</p>\n<div class=\"code-block\">IF driver_authenticated == TRUE<br>   ____ maintenance_mode == TRUE<br>THEN allow_control_access</div>\n<p>Enter the logical operator that ensures both conditions must be true.</p>","AND","Enter logical operator"],["Identify the Privilege Escalation","<p>Review the account audit. The driver account should have standard vehicle-operation permissions, not administrator privileges.</p>\n<table class=\"data-table\"><tr><th>Account</th><th>Role Before</th><th>Role After</th><th>Change Source</th></tr>\n<tr><td>driver01</td><td>Operator</td><td>Operator</td><td>Fleet server</td></tr>\n<tr><td>maint02</td><td>Technician</td><td>Technician</td><td>Fleet server</td></tr>\n<tr><td>driver01</td><td>Operator</td><td>Administrator</td><td>Unknown remote session</td></tr>\n<tr><td>guestwifi</td><td>Guest</td><td>Guest</td><td>Passenger network</td></tr></table>\n<p>What type of security breach occurs when a normal account gains permissions beyond its authorised role?</p>","PRIVILEGE ESCALATION","Enter breach type"],["Choose the Correct Access Control","<p>The fleet operator wants each driver to access only the bus assigned to them. Drivers must not be able to edit fleet-wide settings.</p>\n<p>Which principle requires users to receive only the minimum permissions needed to perform their duties?</p>","LEAST PRIVILEGE","Enter security principle"]]},{"title":"Passenger Data & Malware Defence","description":"Contain malicious software, protect passenger information and verify the integrity of onboard records.","tasks":[["Identify the Malicious Update File","<p>The onboard diagnostic computer received four update packages. Only packages signed by the fleet authority are trusted.</p>\n<table class=\"data-table\"><tr><th>File</th><th>Publisher</th><th>Signature</th><th>Source</th></tr>\n<tr><td>brake_patch_v4.bin</td><td>Fleet Authority</td><td>Valid</td><td>Official server</td></tr>\n<tr><td>map_data_17.pkg</td><td>Fleet Authority</td><td>Valid</td><td>Official server</td></tr>\n<tr><td>driver_update.exe</td><td>Unknown Publisher</td><td>Unsigned</td><td>External link</td></tr>\n<tr><td>sensor_calibration.pkg</td><td>Fleet Authority</td><td>Valid</td><td>Official server</td></tr></table>\n<p>Enter the suspicious filename that must be quarantined.</p>","driver_update.exe","Enter suspicious filename"],["Protect Passenger Records","<p>The bus stores passenger booking references and emergency contact details. The data must remain unreadable if the storage device is stolen.</p>\n<p>Which security technique transforms stored information into ciphertext that can be read only with the correct decryption key?</p>","ENCRYPTION","Enter security technique"],["Identify the Data Exfiltration Method","<p>The security monitor reports a large outbound transfer from the passenger information database to an unknown external server.</p>\n<div class=\"code-block\">Outbound traffic: 2.4 GB<br>Destination: 198.51.100.88<br>Process: unknown_sync.exe<br>Authorised backup window: 02:00–02:15</div>\n<p>What is the general cybersecurity term for unauthorised transfer of data out of an organisation or system?</p>","DATA EXFILTRATION","Enter security term"]]},{"title":"Final Bus System Recovery","description":"Verify a clean backup, restore trusted control software and confirm that the green bus is safe to return to service.","tasks":[["Verify the Clean Control-System Backup","<p>The original signed backup manifest contains this SHA-256 checksum fragment:</p>\n<div class=\"code-block\">9F2A-71C4-BB08</div>\n<table class=\"data-table\"><tr><th>Backup ID</th><th>Checksum</th><th>Scan Result</th></tr>\n<tr><td>BUS-BK-01</td><td>9F2A-71C4-BB08</td><td>Clean</td></tr>\n<tr><td>BUS-BK-02</td><td>9F2A-71C4-BB09</td><td>Clean</td></tr>\n<tr><td>BUS-BK-03</td><td>9F2A-71C4-AB08</td><td>Unknown</td></tr>\n<tr><td>BUS-BK-04</td><td>9F2A-71C4-BB08</td><td>Malware detected</td></tr></table>\n<p>A valid recovery point must have the exact checksum match AND a clean scan. Enter the valid Backup ID.</p>","BUS-BK-01","Enter backup ID"],["Decode the Final Control Key","<p>The recovery console stores its final authorisation word as 8-bit ASCII binary.</p>\n<div class=\"code-block\">01010010 01001111 01010101 01010100 01000101</div>\n<p>Convert each binary byte into its ASCII character and enter the recovered word in uppercase.</p>","ROUTE","Enter decoded word"],["Select the Correct Recovery Sequence","<p>The incident response team must recover the bus without reconnecting compromised devices.</p>\n<div class=\"code-block\">A. Restore control software from a verified clean backup.<br><br>B. Isolate compromised onboard devices from the network.<br><br>C. Investigate the intrusion and preserve relevant logs.<br><br>D. Patch vulnerabilities, rotate credentials and reconnect verified devices.</div>\n<p>Arrange the actions in the safest operational order: contain the incident, investigate it, restore clean systems, then return to secure operation. Enter the letters without spaces.</p>","BCAD","Enter recovery sequence"]]}];
+
+
+/* GAME VARIABLES */
+
+let completed = [];
+let stageProgress = [0, 0, 0, 0, 0];
+let current = 0;
+let currentTask = 0;
+let answerLocked = false;
+
+
+/* SCREEN MANAGEMENT */
+
+function show(id) {
+
+    document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+}
+
+
+/* START GAME */
+
+function startGame() {
+
+    show("dashboardScreen");
+    renderDashboard();
+
+}
+
+
+/* DASHBOARD */
+
+function renderDashboard() {
+
+    const grid = document.getElementById("roundGrid");
+
+    grid.innerHTML = "";
+
+    rounds.forEach((round, index) => {
+
+        const isCompleted = completed.includes(index);
+
+        const isUnlocked =
+            index === 0 || completed.includes(index - 1);
+
+        let status = "LOCKED";
+        let cardClass = "locked";
+
+        if (isCompleted) {
+
+            status = "COMPLETED ✓";
+            cardClass = "completed";
+
+        } else if (isUnlocked) {
+
+            status = "ACCESS AVAILABLE →";
+            cardClass = "unlocked";
+
+        }
+
+        const card = document.createElement("div");
+
+        card.className = `round-card ${cardClass}`;
+
+        card.innerHTML = `
+
+            <div class="round-number">
+                OPERATION 0${index + 1}
+            </div>
+
+            <h3>${round.title}</h3>
+
+            <p>${round.description}</p>
+
+            <div class="status">${status}</div>
+
+        `;
+
+        if (isUnlocked && !isCompleted) {
+
+            card.onclick = () => openRound(index);
+
+        }
+
+        grid.appendChild(card);
+
+    });
+
+    const progress = completed.length * 20;
+
+    document.getElementById("progressFill").style.width =
+        progress + "%";
+
+    document.getElementById("progressText").textContent =
+        `${completed.length} / 5 BUS SYSTEMS RESTORED`;
+
+}
+
+
+/* OPEN ROUND */
+
+function openRound(index) {
+
+    if (completed.includes(index)) return;
+
+    if (index > 0 && !completed.includes(index - 1)) return;
+
+    current = index;
+
+    currentTask = stageProgress[index];
+
+    show("challengeScreen");
+
+    renderTask();
+
+}
+
+
+/* RENDER TASK */
+
+function renderTask() {
+
+    const round = rounds[current];
+
+    const task = round.tasks[currentTask];
+
+    answerLocked = false;
+
+    document.getElementById("roundLabel").textContent =
+        `OPERATION 0${current + 1} / TASK 0${currentTask + 1}`;
+
+    document.getElementById("challengeTitle").textContent =
+        round.title;
+
+    document.getElementById("challengeDescription").textContent =
+        round.description;
+
+    document.getElementById("taskContainer").innerHTML = `
+
+        <div class="task-card">
+
+            <div class="task-number">
+                CHALLENGE ${currentTask + 1}
+            </div>
+
+            <h3>${task[0]}</h3>
+
+            ${task[1]}
+
+        </div>
+
+    `;
+
+    const input = document.getElementById("answerInput");
+
+    input.value = "";
+
+    input.placeholder = task[3];
+
+    document.getElementById("feedback").textContent = "";
+
+    document.getElementById("feedback").className = "feedback";
+
+    document.getElementById("submitButton").disabled = false;
+
+    document.getElementById("submitButton").style.opacity = "1";
+
+    document.getElementById("taskProgress").textContent =
+        `TASK ${currentTask + 1} OF ${round.tasks.length}`;
+
+    input.focus();
+
+}
+
+
+/* ANSWER VALIDATION */
+
+function submitAnswer() {
+
+    if (answerLocked) return;
+
+    const input = document.getElementById("answerInput");
+
+    const feedback = document.getElementById("feedback");
+
+    const userAnswer = input.value
+        .trim()
+        .replace(/\s+/g, " ")
+        .toUpperCase();
+
+    const correctAnswer = rounds[current]
+        .tasks[currentTask][2];
+
+    if (!userAnswer) {
+
+        feedback.textContent = "Enter a response before submitting.";
+
+        feedback.className = "feedback error";
+
+        return;
+
+    }
+
+    const acceptedAnswers = Array.isArray(correctAnswer)
+        ? correctAnswer
+        : [correctAnswer];
+
+    const isCorrect = acceptedAnswers.some(answer =>
+        userAnswer === answer.toUpperCase()
+    );
+
+    if (isCorrect) {
+
+        answerLocked = true;
+
+        feedback.textContent =
+            "Verification successful. System access restored.";
+
+        feedback.className = "feedback success";
+
+        document.getElementById("submitButton").disabled = true;
+
+        document.getElementById("submitButton").style.opacity = ".5";
+
+        setTimeout(() => {
+
+            moveToNextTask();
+
+        }, 1000);
+
+    } else {
+
+        feedback.textContent =
+            "Verification failed. Analyse the evidence and try again.";
+
+        feedback.className = "feedback error";
+
+    }
+
+}
+
+
+/* NEXT TASK */
+
+function moveToNextTask() {
+
+    const round = rounds[current];
+
+    if (currentTask < round.tasks.length - 1) {
+
+        currentTask++;
+
+        stageProgress[current] = currentTask;
+
+        renderTask();
+
+        return;
+
+    }
+
+    completed.push(current);
+
+    stageProgress[current] = round.tasks.length;
+
+    if (completed.length === rounds.length) {
+
+        show("successScreen");
+
+    } else {
+
+        show("dashboardScreen");
+
+        renderDashboard();
+
+    }
+
+}
+
+
+/* BACK TO DASHBOARD */
+
+function backToDashboard() {
+
+    show("dashboardScreen");
+
+    renderDashboard();
+
+}
+
+
+/* ENTER KEY SUPPORT */
+
+document.getElementById("answerInput").addEventListener(
+    "keydown",
+    function(event) {
+
+        if (event.key === "Enter") {
+
+            submitAnswer();
+
+        }
+
+    }
+);
+
+</script>
+
+</body>
+</html>
