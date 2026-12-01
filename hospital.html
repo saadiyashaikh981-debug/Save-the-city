@@ -1,0 +1,658 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HOSPITALSHIELD | Save The Hospital</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#071321;color:white;min-height:100vh}
+header{padding:20px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #24384c}
+.logo{font-size:23px;font-weight:bold;color:#39d5ff}
+.logo span{color:white}
+main{max-width:1050px;margin:40px auto;padding:20px}
+.panel{background:#10243a;border:1px solid #25425d;border-radius:15px;padding:30px;margin-bottom:24px}
+h1{font-size:36px;margin-bottom:15px}
+h2{color:#39d5ff;margin-bottom:15px}
+h3{margin-bottom:9px}
+p{line-height:1.7;color:#c5d5e4}
+button{background:#08b9e9;color:#041421;border:0;padding:13px 22px;border-radius:7px;font-weight:bold;cursor:pointer;margin-top:17px}
+button:hover{background:#65dcff}
+button:disabled{opacity:.3;cursor:not-allowed}
+.home-button{display:inline-block;background:#08b9e9;color:#041421;padding:13px 22px;border-radius:7px;font-weight:bold;text-decoration:none;margin-top:17px}
+.home-button:hover{background:#65dcff}
+input[type=text]{width:100%;padding:15px;margin-top:15px;background:#071321;border:1px solid #42617c;border-radius:7px;color:white;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:15px;margin-top:25px}
+.round{background:#0b1b2c;border:1px solid #34506a;padding:20px;border-radius:12px}
+.locked{opacity:.4}
+.active{border:1px solid #08b9e9}
+.completed{border:1px solid #31d69b}
+.tag{font-size:12px;color:#31d69b;margin-bottom:10px}
+.question{background:#071a2b;padding:22px;border-radius:10px;margin:22px 0;border-left:4px solid #08b9e9;overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin:15px 0;min-width:420px}
+td,th{padding:12px;border:1px solid #36516b;text-align:left}
+th{color:#39d5ff}
+code,.code{display:block;background:#030d18;color:#8ef4ce;padding:17px;border-radius:8px;margin:15px 0;white-space:pre-wrap;line-height:1.8;font-family:Consolas,monospace;overflow-wrap:anywhere}
+#progress{height:8px;background:#24384c;border-radius:10px;margin-top:20px;overflow:hidden}
+#bar{height:100%;width:0%;background:#31d69b;transition:width .25s}
+#feedback{margin-top:18px;color:#ffc857;min-height:24px}
+.hidden{display:none!important}
+.small{font-size:13px;color:#8fa9bf}
+.stage{display:flex;justify-content:space-between;gap:10px;margin-top:15px;flex-wrap:wrap}
+.stage span{background:#071a2b;padding:9px 13px;border-radius:6px;font-size:13px}
+footer{text-align:center;color:#71889d;padding:30px}
+.difficulty{display:inline-block;background:#173b52;color:#7fe5ff;border:1px solid #23617d;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:bold;margin:14px 0 18px;letter-spacing:.5px}
+@media(max-width:600px){
+header{padding:16px 5%}
+main{margin:20px auto;padding:12px}
+.panel{padding:20px}
+h1{font-size:29px}
+.question{padding:15px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">🏥 HOSPITAL<span>SHIELD</span></div>
+</header>
+
+<main>
+
+<section id=
+"home" class="panel">
+<p style="color:#39d5ff">CYBER SECURITY EMERGENCY • MISSION 001</p>
+<h1>SAVE THE HOSPITAL.</h1>
+<h2>ZERO HAS BREACHED THE HOSPITAL NETWORK.</h2>
+<div class="difficulty">DIFFICULTY: INTERMEDIATE–ADVANCED</div>
+
+<p>
+A hacker named ZERO has launched a major cyberattack against CityCare Hospital.
+
+<br><br>
+
+Patient medical records have been compromised, medical equipment is disconnected from the hospital network, and the emergency department's systems are malfunctioning.
+
+<br><br>
+
+Critical patient information is at risk. Hospital operations could come to a complete standstill.
+
+<br><br>
+
+You are the hospital's last line of defence. Complete five security missions to investigate the attack, protect patient records, eliminate the cyber threat and restore the hospital's systems.
+
+<br><br>
+
+<b>Warning:</b> Analyse every piece of evidence carefully. Enter the exact response to unlock the next challenge.
+</p>
+
+<button onclick="startGame()">START MISSION →</button>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="panel">
+<h1>MISSION CONTROL</h1>
+<p>Restore all five security layers to save CityCare Hospital.</p>
+<div id="progress"><div id="bar"></div></div>
+<p id="progressText" style="margin-top:10px">0 / 5 missions completed</p>
+</div>
+<div class="grid" id="roundGrid"></div>
+</section>
+
+<section id="challenge" class="panel hidden">
+<p id="roundNumber" style="color:#39d5ff"></p>
+<h1 id="roundTitle"></h1>
+<p id="roundDescription"></p>
+<div class="stage">
+<span id="stageNumber">CHALLENGE 1</span>
+<span id="stageProgress">1 / 2</span>
+</div>
+<div class="question" id="question"></div>
+<div id="answerArea"></div>
+<button id="submitButton" onclick="submitAnswer()">SUBMIT RESPONSE</button>
+<p id="feedback" aria-live="polite"></p>
+<button onclick="backToDashboard()" style="background:#36516b;color:white">← MISSION DASHBOARD</button>
+</section>
+
+<section id="win" class="panel hidden">
+<h1 style="color:#31d69b">🏆 HOSPITAL SAVED!</h1>
+<h2>ZERO HAS BEEN DEFEATED.</h2>
+<p>
+All five security layers have been restored.
+
+<br><br>
+Patient medical records are protected.
+<br><br>
+Unauthorised access has been blocked.
+<br><br>
+The hospital's network and medical equipment are operational.
+<br><br>
+Emergency services are functioning normally again.
+<br><br>
+CityCare Hospital is safe. Your team successfully completed the HospitalShield emergency response.
+</p>
+<h1 style="margin-top:25px">MISSION SUCCESSFUL!</h1>
+<p>All five security missions completed.</p>
+<a class="home-button" href="city2.html">GO BACK TO THE CITY</a>
+</section>
+
+</main>
+
+<footer>HOSPITALSHIELD SECURITY OPERATIONS • PROTECT • DETECT • RESTORE</footer>
+
+<script>
+
+/* =========================
+   ROUND QUESTIONS
+========================= */
+
+const rounds = [
+
+{
+title:"Patient Record Investigation",
+desc:"ROUND 01 • MEDICAL DATABASE SECURITY",
+story:"ZERO has accessed the hospital's patient database. Investigate the suspicious records and identify the compromised patient accounts.",
+
+tasks:[
+
+{
+question:`
+<h2>CHALLENGE 1: IDENTIFY THE COMPROMISED PATIENT</h2>
+
+<p>The hospital's database has detected suspicious modifications. The security team has established these investigation conditions:</p>
+
+<ul>
+<li>Patient must have more than 3 unauthorised record modifications.</li>
+<li>Account must be ACTIVE.</li>
+<li>Access must originate from an external IP address.</li>
+</ul>
+
+<table>
+<tr><th>Patient ID</th><th>Status</th><th>Modified Records</th><th>Source IP</th></tr>
+<tr><td>P-101</td><td>ACTIVE</td><td>2</td><td>185.40.21.8</td></tr>
+<tr><td>P-204</td><td>ACTIVE</td><td>7</td><td>103.21.44.8</td></tr>
+<tr><td>P-305</td><td>FROZEN</td><td>9</td><td>185.40.21.8</td></tr>
+<tr><td>P-410</td><td>ACTIVE</td><td>5</td><td>192.168.1.10</td></tr>
+<tr><td>P-512</td><td>ACTIVE</td><td>1</td><td>103.21.44.8</td></tr>
+</table>
+
+<p>The trusted internal IP is <b>192.168.1.10</b>.</p>
+
+<p>Only one patient satisfies all conditions. Enter the Patient ID.</p>
+`,
+answer:"P-204",
+placeholder:"Enter Patient ID"
+},
+
+{
+question:`
+<h2>CHALLENGE 2: SQL DATABASE RECOVERY</h2>
+
+<p>The IT department needs to identify doctors whose accounts have experienced multiple suspicious access attempts.</p>
+
+<div class="code">SELECT doctor_id
+FROM login_logs
+WHERE status = 'FAILED'
+GROUP BY doctor_id
+HAVING COUNT(*) >= 4;</div>
+
+<table>
+<tr><th>Doctor ID</th><th>Login Status</th></tr>
+<tr><td>D101</td><td>FAILED</td></tr>
+<tr><td>D101</td><td>FAILED</td></tr>
+<tr><td>D101</td><td>SUCCESS</td></tr>
+<tr><td>D204</td><td>FAILED</td></tr>
+<tr><td>D204</td><td>FAILED</td></tr>
+<tr><td>D204</td><td>FAILED</td></tr>
+<tr><td>D204</td><td>FAILED</td></tr>
+<tr><td>D305</td><td>SUCCESS</td></tr>
+<tr><td>D305</td><td>FAILED</td></tr>
+<tr><td>D410</td><td>FAILED</td></tr>
+<tr><td>D410</td><td>FAILED</td></tr>
+<tr><td>D410</td><td>FAILED</td></tr>
+<tr><td>D410</td><td>FAILED</td></tr>
+<tr><td>D410</td><td>FAILED</td></tr>
+</table>
+
+<p>Apply the SQL query. Enter the Doctor ID that has the highest number of failed login attempts.</p>
+`,
+answer:"D410",
+placeholder:"Enter Doctor ID"
+}
+
+]
+},
+
+{
+title:"Medical Equipment Rescue",
+desc:"ROUND 02 • IOT & NETWORK SECURITY",
+story:"ZERO has disrupted the hospital's connected medical equipment. Identify which device has been compromised and restore the correct network connection.",
+
+tasks:[
+
+{
+question:`
+<h2>CHALLENGE 1: IDENTIFY THE COMPROMISED DEVICE</h2>
+
+<p>The hospital uses connected medical devices. The security team has established the following threat indicators:</p>
+
+<ul>
+<li>Device must be ONLINE.</li>
+<li>Firmware version must be outdated.</li>
+<li>Unauthorised connection must be detected.</li>
+</ul>
+
+<table>
+<tr><th>Device ID</th><th>Status</th><th>Firmware</th><th>Unauthorised Connection</th></tr>
+<tr><td>MED-01</td><td>ONLINE</td><td>V4.2</td><td>NO</td></tr>
+<tr><td>MED-02</td><td>ONLINE</td><td>V2.1</td><td>YES</td></tr>
+<tr><td>MED-03</td><td>OFFLINE</td><td>V1.8</td><td>YES</td></tr>
+<tr><td>MED-04</td><td>ONLINE</td><td>V4.5</td><td>NO</td></tr>
+<tr><td>MED-05</td><td>ONLINE</td><td>V3.9</td><td>NO</td></tr>
+</table>
+
+<p>Which device satisfies all three threat indicators? Enter its Device ID.</p>
+`,
+answer:"MED-02",
+placeholder:"Enter Device ID"
+},
+
+{
+question:`
+<h2>CHALLENGE 2: NETWORK SUBNET IDENTIFICATION</h2>
+
+<p>The hospital's IT team is separating medical devices from the public Wi-Fi network.</p>
+
+<p>The medical equipment network uses the subnet:</p>
+
+<div class="code">192.168.20.0/24</div>
+
+<p>Which of the following IP addresses belongs to this subnet?</p>
+
+<table>
+<tr><th>Device</th><th>IP Address</th></tr>
+<tr><td>A</td><td>192.168.10.25</td></tr>
+<tr><td>B</td><td>192.168.20.145</td></tr>
+<tr><td>C</td><td>192.168.30.145</td></tr>
+<tr><td>D</td><td>192.168.21.145</td></tr>
+</table>
+
+<p>Enter the complete correct IP address.</p>
+`,
+answer:"192.168.20.145",
+placeholder:"Enter IP address"
+}
+
+]
+},
+
+{
+title:"Phishing Investigation",
+desc:"ROUND 03 • EMAIL & CYBERSECURITY",
+story:"ZERO has sent fake emails to hospital employees. The phishing campaign is stealing login credentials. Investigate the email evidence and identify the malicious attachment.",
+
+tasks:[
+
+{
+question:`
+<h2>CHALLENGE 1: DETECT THE PHISHING EMAIL</h2>
+
+<p>A hospital administrator receives an email claiming to be from the IT department.</p>
+
+<div class="code">From: it-support@citycare-security.net
+Subject: URGENT - Account Verification
+
+Dear Employee,
+
+Your hospital account will be suspended
+within 30 minutes.
+
+Verify your credentials immediately using
+the attached link.
+
+Failure to comply will result in account
+deactivation.</div>
+
+<p>Identify the strongest phishing indicator in this email.</p>
+
+<p>Enter one of the following exact terms:</p>
+
+<ul>
+<li>URGENT THREAT</li>
+<li>OFFICIAL DOMAIN</li>
+<li>ENCRYPTED MESSAGE</li>
+</ul>
+`,
+answer:"URGENT THREAT",
+placeholder:"Enter phishing indicator"
+},
+
+{
+question:`
+<h2>CHALLENGE 2: MALICIOUS ATTACHMENT DETECTION</h2>
+
+<p>The hospital's email security gateway has flagged four attachments. Its detection rules identify executable or script-based files as high risk.</p>
+
+<table>
+<tr><th>File Name</th><th>Extension</th><th>File Type</th></tr>
+<tr><td>Patient_Report</td><td>.pdf</td><td>Document</td></tr>
+<tr><td>Doctor_Roster</td><td>.xlsx</td><td>Spreadsheet</td></tr>
+<tr><td>Medical_Update</td><td>.exe</td><td>Executable</td></tr>
+<tr><td>Hospital_Policy</td><td>.docx</td><td>Document</td></tr>
+</table>
+
+<p>Which file should be quarantined immediately based on the file extension?</p>
+
+<p>Enter the complete filename including its extension.</p>
+`,
+answer:"Medical_Update.exe",
+placeholder:"Enter complete filename"
+}
+
+]
+},
+
+{
+title:"Firewall & Access Control",
+desc:"ROUND 04 • FIREWALL & DEBUGGING",
+story:"ZERO has gained access to the hospital's internal network. Repair the access control system and prevent unauthorised users from reaching critical medical systems.",
+
+tasks:[
+
+{
+question:`
+<h2>CHALLENGE 1: FIREWALL RULE ANALYSIS</h2>
+
+<p>The hospital firewall has these rules:</p>
+
+<div class="code">RULE 1: Allow trusted hospital IPs.
+RULE 2: Block known malicious IPs.
+RULE 3: Deny all unknown external connections.
+RULE 4: Allow emergency systems only
+        through authenticated connections.</div>
+
+<p>An external device with a known malicious IP attempts to access the hospital's patient database. It also provides a valid username and password.</p>
+
+<p>According to the firewall rules, what should happen?</p>
+
+<p>Enter: ALLOW or BLOCK.</p>
+`,
+answer:"BLOCK",
+placeholder:"Enter firewall decision"
+},
+
+{
+question:`
+<h2>CHALLENGE 2: REPAIR THE ACCESS CONTROL CODE</h2>
+
+<p>The hospital requires all three conditions before granting employee access:</p>
+
+<ul>
+<li>Employee account must be ACTIVE.</li>
+<li>Password must be valid.</li>
+<li>OTP verification must be successful.</li>
+</ul>
+
+<p>ZERO has changed one operator in the code.</p>
+
+<div class="code">IF account_status == "ACTIVE"
+   AND password_valid == TRUE
+   OR otp_verified == TRUE:
+
+       access = "GRANTED"
+
+ELSE:
+
+       access = "BLOCKED"</div>
+
+<p>Which logical operator should replace OR to make all three conditions mandatory?</p>
+
+<p>Enter the replacement operator in CAPITAL LETTERS.</p>
+`,
+answer:"AND",
+placeholder:"Enter logical operator"
+}
+
+]
+},
+
+{
+title:"The Final Recovery Vault",
+desc:"ROUND 05 • MASTER SYSTEM RECOVERY",
+story:"ZERO has encrypted the hospital's final backup server. Your team must identify the only safe backup and calculate the recovery code to restore the entire hospital network.",
+
+tasks:[
+
+{
+question:`
+<h2>CHALLENGE 1: IDENTIFY THE SAFE BACKUP</h2>
+
+<p>The hospital's recovery system has generated four backup records. The backup must satisfy every condition:</p>
+
+<ul>
+<li>Backup status must be COMPLETE.</li>
+<li>Integrity verification must be PASSED.</li>
+<li>Malware scan must be CLEAN.</li>
+<li>Backup must be from the latest available date.</li>
+</ul>
+
+<table>
+<tr><th>Backup ID</th><th>Status</th><th>Integrity</th><th>Malware Scan</th><th>Date</th></tr>
+<tr><td>BK-01</td><td>COMPLETE</td><td>PASSED</td><td>INFECTED</td><td>24 NOV</td></tr>
+<tr><td>BK-02</td><td>COMPLETE</td><td>FAILED</td><td>CLEAN</td><td>25 NOV</td></tr>
+<tr><td>BK-03</td><td>COMPLETE</td><td>PASSED</td><td>CLEAN</td><td>26 NOV</td></tr>
+<tr><td>BK-04</td><td>INCOMPLETE</td><td>PASSED</td><td>CLEAN</td><td>26 NOV</td></tr>
+</table>
+
+<p>Identify the only backup that satisfies every condition. Enter the Backup ID.</p>
+`,
+answer:"BK-03",
+placeholder:"Enter Backup ID"
+},
+
+{
+question:`
+<h2>FINAL CHALLENGE: MASTER RECOVERY CODE</h2>
+
+<p>The safe backup contains four encrypted recovery fragments. The hospital's security team has recovered the following hexadecimal values:</p>
+
+<div class="code">48 4F 53 50 49 54 41 4C</div>
+
+<p>Each pair represents one ASCII character.</p>
+
+<p>Decode all eight hexadecimal values and enter the resulting word in CAPITAL LETTERS.</p>
+
+<p>This is the final authentication code required to restore the hospital's central system.</p>
+`,
+answer:"HOSPITAL",
+placeholder:"Enter final recovery code"
+}
+
+]
+}
+
+];
+
+
+/* =========================
+   GAME ENGINE
+========================= */
+
+let completed = [];
+let stageProgress = [0,0,0,0,0];
+let current = 0;
+let answerLocked = false;
+
+
+function show(id){
+["home","dashboard","challenge","win"].forEach(x =>
+document.getElementById(x).classList.add("hidden")
+);
+document.getElementById(id).classList.remove("hidden");
+}
+
+
+function startGame(){
+show("dashboard");
+renderDashboard();
+}
+
+
+function renderDashboard(){
+const grid = document.getElementById("roundGrid");
+grid.innerHTML = "";
+
+rounds.forEach((r,i)=>{
+const done = completed.includes(i);
+const unlocked = i===0 || completed.includes(i-1);
+
+const card = document.createElement("div");
+card.className = "round "+(done?"completed":unlocked?"active":"locked");
+
+card.innerHTML = `
+<p class="tag">${done?"✓ COMPLETED":unlocked?"● UNLOCKED":"🔒 LOCKED"}</p>
+<h3>ROUND 0${i+1}</h3>
+<p>${r.title}</p>
+<p class="small">${r.tasks.length} challenge(s)</p>
+<button ${!unlocked||done?"disabled":""}>
+${done?"COMPLETED":unlocked?"ENTER ROUND":"LOCKED"}
+</button>
+`;
+
+if(unlocked && !done){
+card.querySelector("button").onclick = ()=>openRound(i);
+}
+
+grid.appendChild(card);
+});
+
+const count = completed.length;
+document.getElementById("bar").style.width = (count*20)+"%";
+document.getElementById("progressText").textContent =
+count+" / 5 missions completed";
+}
+
+
+function openRound(i){
+current = i;
+show("challenge");
+
+document.getElementById("roundNumber").textContent = rounds[i].desc;
+document.getElementById("roundTitle").textContent = rounds[i].title;
+document.getElementById("roundDescription").textContent = rounds[i].story;
+
+renderTask();
+}
+
+
+function renderTask(){
+const r = rounds[current];
+const index = stageProgress[current];
+const task = r.tasks[index];
+
+answerLocked = false;
+
+document.getElementById("stageNumber").textContent =
+"CHALLENGE "+(index+1);
+
+document.getElementById("stageProgress").textContent =
+(index+1)+" / "+r.tasks.length;
+
+document.getElementById("question").innerHTML = task.question;
+
+document.getElementById("answerArea").innerHTML = `
+<input type="text" id="answer"
+placeholder="${task.placeholder}"
+autocomplete="off" spellcheck="false">
+`;
+
+document.getElementById("feedback").textContent = "";
+document.getElementById("submitButton").disabled = false;
+
+const input = document.getElementById("answer");
+input.focus();
+
+input.addEventListener("keydown",e=>{
+if(e.key==="Enter") submitAnswer();
+});
+}
+
+
+function submitAnswer(){
+if(answerLocked) return;
+
+const r = rounds[current];
+const index = stageProgress[current];
+const task = r.tasks[index];
+
+const input = document.getElementById("answer").value;
+
+if(!input.trim()){
+document.getElementById("feedback").textContent =
+"Enter your response before submitting.";
+return;
+}
+
+const normalize = s => s.trim().toUpperCase().replace(/\s+/g,"");
+
+const response = normalize(input);
+const expected = normalize(task.answer);
+
+if(response === expected){
+
+answerLocked = true;
+document.getElementById("submitButton").disabled = true;
+
+stageProgress[current]++;
+
+if(stageProgress[current] === r.tasks.length){
+
+completed.push(current);
+
+document.getElementById("feedback").textContent =
+"SECURITY LAYER RESTORED. NEXT MISSION UNLOCKED.";
+
+setTimeout(()=>{
+
+if(completed.length === 5){
+show("win");
+}else{
+show("dashboard");
+renderDashboard();
+}
+
+},1100);
+
+}else{
+
+document.getElementById("feedback").textContent =
+"CHECKPOINT CLEARED. NEXT CHALLENGE UNLOCKED.";
+
+setTimeout(()=>{
+renderTask();
+},900);
+
+}
+
+}else{
+
+document.getElementById("feedback").textContent =
+"CHECKPOINT UNRESOLVED. REASSESS THE EVIDENCE AND TRY AGAIN.";
+
+}
+
+}
+
+
+function backToDashboard(){
+show("dashboard");
+renderDashboard();
+}
+
+</script>
+
+</body>
+</html>
